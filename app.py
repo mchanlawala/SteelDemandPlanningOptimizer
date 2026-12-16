@@ -25,6 +25,11 @@ st.download_button("Download Excel input template",template.getvalue(),"steel_pl
 uploaded=st.file_uploader("Upload planning workbook (.xlsx)",type=["xlsx"])
 st.markdown("Workbook must contain Orders and Materials worksheets. Required columns: order_id, grade, thickness_mm, product_family, quantity_t; and material_id, grade, thickness_mm, product_family, available_weight_t.")
 if uploaded:
+ signature=hash(uploaded.getvalue())
+ if st.session_state.get("upload_signature") != signature:
+  for key in ["plan_excel","plan_result","plan_frames","plan_mode"]:
+   st.session_state.pop(key,None)
+  st.session_state["upload_signature"]=signature
  try:
   orders,materials=read_planning_workbook(uploaded)
   c1,c2,c3=st.columns(3); c1.metric("Order lines",len(orders)); c2.metric("Material lots",len(materials))
