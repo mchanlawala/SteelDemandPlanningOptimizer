@@ -1,0 +1,5 @@
+[
+  {"order_id":"SO-1001-10","customer_id":"CUST-1001","grade":"CR3","thickness_mm":0.8,"product_family":"CR_COIL","quantity_t":12.5,"width_mm":800,"due_date":"2027-01-15","priority":2,"process_route":"SLITTING"},
+  {"order_id":"SO-1002-20","customer_id":"CUST-1002","grade":"CR3","thickness_mm":0.8,"product_family":"CR_COIL","quantity_t":18.0,"min_width_mm":600,"max_width_mm":1000,"due_date":"2027-01-12","priority":1,"process_route":"SLITTING"},
+  {"order_id":"SO-1003-10","customer_id":"CUST-1003","grade":"GI50","thickness_mm":1.2,"product_family":"GI_COIL","quantity_t":9.0,"width_mm":1000,"due_date":"2027-01-20","priority":3,"process_route":"CTL"}
+]
