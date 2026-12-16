@@ -1,0 +1,6 @@
+[
+  {"material_id":"MAT-CR3-001","grade":"CR3","thickness_mm":0.8,"product_family":"CR_COIL","available_weight_t":20.0,"width_mm":1250,"status":"AVAILABLE","process_route":"SLITTING"},
+  {"material_id":"MAT-CR3-002","grade":"CR3","thickness_mm":0.8,"product_family":"CR_COIL","available_weight_t":4.0,"width_mm":900,"status":"AVAILABLE","process_route":"SLITTING"},
+  {"material_id":"MAT-GI-001","grade":"GI50","thickness_mm":1.2,"product_family":"GI_COIL","available_weight_t":5.0,"width_mm":1250,"status":"AVAILABLE","process_route":"CTL"},
+  {"material_id":"MAT-GI-002","grade":"GI50","thickness_mm":1.2,"product_family":"GI_COIL","available_weight_t":8.0,"width_mm":1250,"status":"QUALITY_HOLD","process_route":"CTL"}
+]
