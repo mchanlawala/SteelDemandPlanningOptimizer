@@ -14,7 +14,7 @@ pip install -e ".[app,dev]"
 streamlit run app.py
 ```
 
-Upload an Excel workbook containing two worksheets: Orders and Materials. Download the starter workbook from the application. Select Projection Planning or Production Planning, run the engine, review the order summary, mother-coil summary, slitting proposal, material allocation and shortages, then download the multi-sheet Excel result.
+Upload either the standard Orders/Materials workbook or the CoilCombiner workbook with Planning Parameter, Material, Order and CPO Constraint sheets. CoilCombiner weight fields in kg are converted to tonnes. Select Projection Planning or Production Planning, run the engine, review the order summary, mother-coil summary, slitting proposal, material allocation and shortages, then download the multi-sheet Excel result.
 
 ## Workbook contract
 
@@ -47,3 +47,10 @@ The allocation baseline is deterministic and quantity-based; it is not yet a glo
 ```bash
 pytest
 ```
+
+
+## CoilCombiner workbook support
+
+The application accepts the reference CoilCombiner worksheet layout (header row 2) as well as the original normalized workbook. It maps Order and Material records into the shared planning model and converts kg weights to metric tonnes. The optional `MOTHER_COIL_WIDTH` Order column is used for projection dummy width when supplied.
+
+CPO constraints are loaded and exported with an exact-key audit using `GRADE + PRODUCT_FAMILY + THICKNESS`. Orders without an exact rule are explicitly flagged as `NO_EXACT_CPO_RULE`; the application does not guess grade or product-family aliases. This integration exposes the CPO rules and matching status for review. It does not yet apply every CPO field as a hard optimization constraint; width/weight/length and line-specific enforcement require confirmed business semantics and optimizer integration.
