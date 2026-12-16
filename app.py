@@ -17,8 +17,7 @@ with st.sidebar:
  label=st.radio("Planning mode",["Projection Planning","Production Planning"])
  mode=PlanningMode.PROJECTION if label.startswith("Projection") else PlanningMode.PRODUCTION
  trim=st.number_input("Slitting trim allowance (mm)",min_value=0.0,value=10.0,step=1.0)
- projected_width=st.number_input("Projected mother-coil width (mm)",min_value=1.0,value=1250.0,step=10.0,disabled=(mode is PlanningMode.PRODUCTION))
- st.info("Projection creates virtual dummy material for residual demand. Production uses actual stock only.")
+ st.info("Projection uses each order's Mother Coil Width reference when available for virtual planning material. Production uses actual stock only.")
 template=BytesIO(); build_excel_template(template); template.seek(0)
 st.download_button("Download Excel input template",template.getvalue(),"steel_planning_input_template.xlsx",
  mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -39,7 +38,7 @@ if uploaded:
     "Family":o.product_family,"Width":float(o.width_mm) if o.width_mm else None,"Open Qty (t)":float(o.quantity_t)} for o in orders]),use_container_width=True)
   if st.button("Run planning engine",type="primary",use_container_width=True):
    with st.spinner("Allocating material and generating slitting proposals..."):
-    result=run_plan(orders,materials,mode=mode,projection_mother_width_mm=Decimal(str(projected_width)) if mode is PlanningMode.PROJECTION else None)
+    result=run_plan(orders,materials,mode=mode)
     slitting=build_slitting_plan(result,orders,materials,Decimal(str(trim)))
     frames=result_frames(result,orders,materials,slitting); buffer=BytesIO()
     write_excel_result(frames,buffer); st.session_state["plan_excel"]=buffer.getvalue()

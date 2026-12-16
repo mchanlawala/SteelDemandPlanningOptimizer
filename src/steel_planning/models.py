@@ -18,6 +18,7 @@ class Order:
     product_family: str
     quantity_t: Decimal
     width_mm: Decimal | None = None
+    mother_coil_width_mm: Decimal | None = None
     min_width_mm: Decimal | None = None
     max_width_mm: Decimal | None = None
     length_m: Decimal | None = None

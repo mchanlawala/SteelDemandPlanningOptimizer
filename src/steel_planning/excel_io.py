@@ -13,7 +13,7 @@ ORDER_ALIASES = {
  "grade":["grade","material_grade","steel_grade"], "thickness_mm":["thickness_mm","thickness","thk"],
  "product_family":["product_family","product family","family","product"],
  "quantity_t":["quantity_t","open_qty","open quantity","open_weight","order_qty","quantity","weight_t"],
- "width_mm":["width_mm","width","finished_width","fg_width"], "min_width_mm":["min_width_mm","min_width"],
+ "width_mm":["width_mm","width","finished_width","fg_width"], "mother_coil_width_mm":["mother_coil_width_mm","mother coil width","mother_coil_width"], "min_width_mm":["min_width_mm","min_width"],
  "max_width_mm":["max_width_mm","max_width"], "length_m":["length_m","length"],
  "min_length_m":["min_length_m","min_length"], "max_length_m":["max_length_m","max_length"],
  "due_date":["due_date","delivery_date","schedule_date"], "priority":["priority","order_priority"],
@@ -62,7 +62,7 @@ def read_planning_workbook(file: Any) -> tuple[list[Order],list[Material]]:
  orders=[]
  for _,r in odf.iterrows():
   orders.append(Order(order_id=str(r.order_id).strip(),grade=str(r.grade).strip(),thickness_mm=Decimal(str(r.thickness_mm)),
-   product_family=str(r.product_family).strip(),quantity_t=Decimal(str(r.quantity_t)),width_mm=_dec(r.get("width_mm")),
+   product_family=str(r.product_family).strip(),quantity_t=Decimal(str(r.quantity_t)),width_mm=_dec(r.get("width_mm")),mother_coil_width_mm=_dec(r.get("mother_coil_width_mm")),
    min_width_mm=_dec(r.get("min_width_mm")),max_width_mm=_dec(r.get("max_width_mm")),length_m=_dec(r.get("length_m")),
    min_length_m=_dec(r.get("min_length_m")),max_length_m=_dec(r.get("max_length_m")),
    min_lot_weight_t=_dec(r.get("min_lot_weight_t")),max_lot_weight_t=_dec(r.get("max_lot_weight_t")),
@@ -85,7 +85,7 @@ def result_frames(result: PlanningResult, orders: list[Order], materials: list[M
    "Material Type":"VIRTUAL / PROJECTED" if a.virtual_material else "ACTUAL","Grade":o.grade,
    "Thickness (mm)":float(o.thickness_mm),"Product Family":o.product_family,
    "Order Width (mm)":float(o.width_mm) if o.width_mm is not None else None,
-   "Mother Coil Width (mm)":float(m.width_mm) if m and m.width_mm is not None else None,
+   "Mother Coil Width (mm)":float(m.width_mm) if m and m.width_mm is not None else (float(o.mother_coil_width_mm) if a.virtual_material and o.mother_coil_width_mm is not None else None),
    "Allocated Weight (t)":float(a.allocated_weight_t),"Due Date":o.due_date})
  order_rows=[]
  for r in result.remainders:
@@ -125,7 +125,7 @@ def write_excel_result(frames: dict[str,pd.DataFrame], output: Any) -> None:
 
 def build_excel_template(output: Any) -> None:
  orders=pd.DataFrame([{"order_id":"SO-1001-10","customer_id":"CUST-01","grade":"CR3","thickness_mm":0.8,
-  "product_family":"CR_COIL","quantity_t":12.5,"width_mm":800,"due_date":"2027-01-15","priority":1,"process_route":"SLITTING"}])
+  "product_family":"CR_COIL","quantity_t":12.5,"width_mm":800,"mother_coil_width_mm":1250,"due_date":"2027-01-15","priority":1,"process_route":"SLITTING"}])
  materials=pd.DataFrame([{"material_id":"MC-001","grade":"CR3","thickness_mm":0.8,"product_family":"CR_COIL",
   "available_weight_t":20,"width_mm":1250,"status":"AVAILABLE","process_route":"SLITTING"}])
  with pd.ExcelWriter(output,engine="openpyxl") as writer:

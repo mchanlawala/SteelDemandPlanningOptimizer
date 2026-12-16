@@ -46,8 +46,7 @@ def test_result_workbook_contains_required_reporting_sheets():
     build_excel_template(buffer)
     buffer.seek(0)
     orders, materials = read_planning_workbook(buffer)
-    result = run_plan(orders, materials, mode=PlanningMode.PROJECTION,
-                      projection_mother_width_mm=D("1250"))
+    result = run_plan(orders, materials, mode=PlanningMode.PROJECTION)
     slitting = build_slitting_plan(result, orders, materials, D("10"))
     frames = result_frames(result, orders, materials, slitting)
     output = BytesIO()

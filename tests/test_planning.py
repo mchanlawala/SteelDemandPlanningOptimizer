@@ -58,7 +58,6 @@ def test_wider_mother_coil_is_eligible_for_narrow_finished_strip():
     assert result.remainders[0].unallocated_weight_t == D("0")
     assert result.allocations[0].material_id == "M1"
 
-def test_projection_uses_configured_mother_coil_width():
-    result = run_plan([order()], [], mode=PlanningMode.PROJECTION,
-        projection_mother_width_mm=D("1250"))
+def test_projection_uses_order_mother_coil_width_reference():
+    result = run_plan([order(mother_coil_width_mm=D("1250"))], [], mode=PlanningMode.PROJECTION)
     assert result.dummy_materials[0].width_mm == D("1250")

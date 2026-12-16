@@ -19,7 +19,7 @@ Upload an Excel workbook containing two worksheets: Orders and Materials. Downlo
 ## Workbook contract
 
 Orders required columns: order_id, grade, thickness_mm, product_family, quantity_t.
-Optional: customer_id, width_mm, min_width_mm, max_width_mm, length_m, min_length_m, max_length_m, due_date, priority, process_route, min_lot_weight_t, max_lot_weight_t.
+Optional: customer_id, width_mm, mother_coil_width_mm, min_width_mm, max_width_mm, length_m, min_length_m, max_length_m, due_date, priority, process_route, min_lot_weight_t, max_lot_weight_t.
 
 Materials required columns: material_id, grade, thickness_mm, product_family, available_weight_t.
 Optional: width_mm, length_m, process_route, status.
@@ -28,7 +28,7 @@ Weights are metric tonnes; widths and thickness are mm; lengths are metres. Mate
 
 ## Planning modes
 
-- Projection: allocate existing compatible material first. Residual demand is represented by virtual dummy planning material. The application lets the planner specify a projected mother-coil width. Dummy material is not physical stock and the SAP staging status remains NOT_SENT.
+- Projection: allocate existing compatible material first. Residual demand is represented by virtual dummy planning material. The planner does not enter a projected mother-coil width manually. Projection dummy material uses the order-level mother_coil_width_mm field when supplied from the source workbook. Dummy material is not physical stock and the SAP staging status remains NOT_SENT.
 - Production: allocate actual available compatible stock only. No dummy material is created; residual demand is reported as shortage.
 - Both modes share mandatory grade, thickness and product-family checks. A mother coil wider than the finished order width is allowed as a slitting candidate.
 
