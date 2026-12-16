@@ -51,3 +51,14 @@ def test_duplicate_identifiers_rejected():
 def test_projection_dummy_override_is_not_allowed():
     with pytest.raises(ValueError):
         run_plan([order()], [material()], mode=PlanningMode.PRODUCTION, create_dummy_for_residual=True)
+
+def test_wider_mother_coil_is_eligible_for_narrow_finished_strip():
+    result = run_plan([order(width_mm=D("800"))],
+        [material(width_mm=D("1250"), available_weight_t=D("10"))], mode=PlanningMode.PRODUCTION)
+    assert result.remainders[0].unallocated_weight_t == D("0")
+    assert result.allocations[0].material_id == "M1"
+
+def test_projection_uses_configured_mother_coil_width():
+    result = run_plan([order()], [], mode=PlanningMode.PROJECTION,
+        projection_mother_width_mm=D("1250"))
+    assert result.dummy_materials[0].width_mm == D("1250")
