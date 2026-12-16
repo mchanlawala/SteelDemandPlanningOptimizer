@@ -1,36 +1,35 @@
-# Data model and compatibility contract
+# Excel data model and compatibility contract
 
-## Customer order
+## Workbook sheets
 
-| Field | Required | Meaning |
-|---|---:|---|
-| `order_id` | Yes | Unique SAP/customer schedule line identifier |
-| `grade` | Yes | Exact material grade; case-insensitive comparison |
-| `thickness_mm` | Yes | Exact thickness in millimetres |
-| `product_family` | Yes | Exact family compatibility class |
-| `quantity_t` | Yes | Remaining open demand in tonnes |
-| `width_mm` | No | Exact finished width requirement |
-| `min_width_mm`, `max_width_mm` | No | Accepted width interval |
-| `length_m`, `min_length_m`, `max_length_m` | No | Exact length or accepted interval |
-| `min_lot_weight_t`, `max_lot_weight_t` | No | Lot-size constraints |
-| `process_route` | No | Required processing route |
-| `due_date`, `priority` | No | Planning order |
+The input workbook must contain Orders and Materials worksheets. The app provides a downloadable example template. Column aliases are accepted for common labels such as Order No, Open Qty, Coil ID, Mother Coil Width and Stock Weight.
 
-## Material
+## Orders
 
-Material IDs identify unique physical lots/coils. `available_weight_t` must be truly available after allocations, reservations, quality blocks, and other exclusions are applied upstream. This engine excludes statuses other than `AVAILABLE`, `FREE`, and `UNRESTRICTED`.
+Required: order_id, grade, thickness_mm, product_family, quantity_t.
 
-## Hard compatibility rules
+Optional: customer_id, width_mm, min_width_mm, max_width_mm, length_m, min_length_m, max_length_m, due_date, priority, process_route, min_lot_weight_t, max_lot_weight_t.
 
-Every material/order pair must match grade, thickness, and product family. If an order specifies width, length, or process route, the material must have that property populated and satisfy the constraint. Unknown constrained properties fail closed. A material can be allocated across multiple order lines, but its remaining available tonnes are decremented after every allocation.
+## Materials
 
-Width compatibility in this starter is a direct width-range check, not a mother-coil slitting pattern. A wider mother coil is not automatically considered compatible with a narrow order unless its width is inside the order's allowed range. Slitting pattern feasibility is a separate optimisation layer.
+Required: material_id, grade, thickness_mm, product_family, available_weight_t.
+
+Optional: width_mm, length_m, process_route, status.
+
+Material width is mother-coil/stock width. Order width is finished strip width. Therefore, a mother coil wider than the order strip is eligible for downstream slitting if it is at least as wide as the requested strip. This only establishes basic width eligibility; it does not prove a complete multi-strip pattern is feasible.
+
+## Hard compatibility
+
+Every material/order pair must match grade, thickness and product family. Material status must be AVAILABLE, FREE or UNRESTRICTED. If an order constrains length or route, missing material attributes fail closed. Available material weight must already exclude reservations, allocated, blocked and quality-hold stock.
 
 ## Planning mode behaviour
 
-- Projection: compatible actual stock is allocated first. Any residual order weight receives a virtual planning material pegged to that order. Virtual material is never included as available input stock.
-- Production: actual eligible stock only. Residual demand remains unallocated and appears in `remainders.json`.
+Projection allocates actual compatible material first, then creates virtual dummy planning material for residual demand using the configured projected mother-coil width. Production uses actual eligible stock only and reports unallocated demand as shortages.
 
-## SAP staging boundary
+## Output
 
-`sap_staging_projection_only.json` is a staging proposal. It sets `is_virtual=true`, `sap_creation_status=NOT_SENT`, and `approval_required=true`. It must not be posted directly as stock or as an SAP production order without a separately implemented and approved SAP integration.
+The result workbook includes summary, order-level allocation, mother-coil/material summary, slitting proposal, shortage and dummy-material tabs. Virtual dummy material is explicitly marked and its SAP status remains NOT_SENT.
+
+## Slitting proposal limitations
+
+The initial pattern is width-only. It does not validate knife count, minimum slit width, trim rules, coil length, coil diameter, strip weight, line capability/capacity, pattern-run quantities or scheduling. It is a planning aid for review, not a production release.
