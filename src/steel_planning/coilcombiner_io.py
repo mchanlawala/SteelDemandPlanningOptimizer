@@ -85,7 +85,7 @@ def read_coilcombiner_workbook(file: Any) -> tuple[list[Order], list[Material]]:
         if weight is None or weight < 0:
             continue
         raw_status = (_text(row.get("COIL_STATUS")) or "AVAILABLE").upper()
-        status = "AVAILABLE" if raw_status in {"RM", "WIP", "FG", "COIL", "AVAILABLE", "FREE", "UNRESTRICTED"} else raw_status
+        status = "AVAILABLE" if raw_status in {"RM", "COIL", "AVAILABLE", "FREE", "UNRESTRICTED"} else raw_status
         materials.append(Material(
             material_id=str(row["BATCH_NUMBER"]).strip(),
             grade=str(row["GRADE"]).strip(),
