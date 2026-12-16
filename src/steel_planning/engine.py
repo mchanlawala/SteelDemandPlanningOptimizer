@@ -20,7 +20,7 @@ def _material_sort_key(order: Order, material: Material) -> tuple:
     return (width_surplus, material.available_weight_t, material.material_id)
 
 def run_plan(orders: list[Order], materials: list[Material], *, mode: PlanningMode,
-             create_dummy_for_residual: bool | None = None) -> PlanningResult:
+             create_dummy_for_residual: bool | None = None, projection_mother_width_mm: Decimal | None = None) -> PlanningResult:
     if create_dummy_for_residual is not None and create_dummy_for_residual != (mode is PlanningMode.PROJECTION):
         raise ValueError("Dummy material generation is controlled by planning mode; it cannot be overridden.")
     _validate_inputs(orders, materials)
@@ -56,7 +56,7 @@ def run_plan(orders: list[Order], materials: list[Material], *, mode: PlanningMo
             if mode is PlanningMode.PROJECTION:
                 dummy_id = f"DUMMY-{order.order_id}-{uuid4().hex[:8].upper()}"
                 result.dummy_materials.append(DummyMaterial(dummy_id, order.order_id, order.grade,
-                    order.thickness_mm, order.product_family, remaining_order, order.width_mm, order.length_m))
+                    order.thickness_mm, order.product_family, remaining_order, projection_mother_width_mm or order.width_mm, order.length_m))
                 result.allocations.append(Allocation(f"ALLOC-{uuid4().hex[:12].upper()}", order.order_id,
                                                      dummy_id, remaining_order, True))
                 allocated_by_order[order.order_id] += remaining_order
