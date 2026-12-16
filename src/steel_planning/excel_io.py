@@ -66,7 +66,7 @@ def read_planning_workbook(file: Any) -> tuple[list[Order],list[Material]]:
    min_width_mm=_dec(r.get("min_width_mm")),max_width_mm=_dec(r.get("max_width_mm")),length_m=_dec(r.get("length_m")),
    min_length_m=_dec(r.get("min_length_m")),max_length_m=_dec(r.get("max_length_m")),
    min_lot_weight_t=_dec(r.get("min_lot_weight_t")),max_lot_weight_t=_dec(r.get("max_lot_weight_t")),
-   due_date=_date(r.get("due_date")),priority=int(r.get("priority",0) or 0),
+   due_date=_date(r.get("due_date")),priority=int(_dec(r.get("priority")) or Decimal("0")),
    process_route=_txt(r.get("process_route")),customer_id=_txt(r.get("customer_id"))))
  materials=[]
  for _,r in mdf.iterrows():
