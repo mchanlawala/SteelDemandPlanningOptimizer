@@ -1,46 +1,49 @@
 # Steel Demand Planning Optimizer
 
-A shared optimisation foundation for steel service-centre **Projection Planning** and **Production Planning**.
+Excel-driven steel service-centre planning workbench with a shared engine for Projection Planning and Production Planning.
 
-## Planning modes
+## Run the Excel application
 
-- **Projection**: allocate compatible existing material first, then create clearly marked *virtual/dummy planning material* for residual demand. These records are planning proposals only; they are not physical inventory. The adapter emits SAP-ready staging records but never calls SAP or creates SAP orders.
-- **Production**: allocate only actual, available material to compatible orders. No dummy material is generated. Unallocated quantities are reported as shortages.
-
-Both modes use the same mandatory compatibility rules for **grade, thickness and product family**, plus optional width, length, weight and process constraints.
-
-## Quick start
-
-Requires Python 3.11+.
+Python 3.11+ is required.
 
 ```bash
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
 # Linux/macOS: source .venv/bin/activate
-pip install -e ".[dev]"
-steel-plan examples/orders.json examples/materials.json --mode projection --output out-projection
-steel-plan examples/orders.json examples/materials.json --mode production --output out-production
-pytest
+pip install -e ".[app,dev]"
+streamlit run app.py
 ```
 
-## Important behaviour
+Upload an Excel workbook containing two worksheets: Orders and Materials. Download the starter workbook from the application. Select Projection Planning or Production Planning, run the engine, review the order summary, mother-coil summary, slitting proposal, material allocation and shortages, then download the multi-sheet Excel result.
 
-The same `run_plan()` engine is used for both modes. It processes orders by due date, priority and stable order ID, then ranks compatible material candidates deterministically. A physical material lot can be split across orders, but its available weight is decremented after allocation and cannot be consumed twice.
+## Workbook contract
 
-| Behaviour | Projection | Production |
-|---|---|---|
-| Use existing compatible material | Yes | Yes |
-| Mandatory grade/thickness/product-family match | Yes | Yes |
-| Generate virtual material for residual demand | Yes | No |
-| Report shortage as unallocated | No (virtually pegged) | Yes |
-| SAP staging output | Projection only; not posted | No |
+Orders required columns: order_id, grade, thickness_mm, product_family, quantity_t.
+Optional: customer_id, width_mm, min_width_mm, max_width_mm, length_m, min_length_m, max_length_m, due_date, priority, process_route, min_lot_weight_t, max_lot_weight_t.
 
-## Scope of this starter release
+Materials required columns: material_id, grade, thickness_mm, product_family, available_weight_t.
+Optional: width_mm, length_m, process_route, status.
 
-This is a deterministic, quantity-based material allocation baseline. It does **not** yet implement mother-coil cutting patterns, slitting optimisation, CTL nesting, rolling mill capacity planning, machine sequencing, or SAP posting. Width checks currently use a direct width/range match. A wider mother coil is not assumed to be slittable into a narrow order until a dedicated cutting-pattern feasibility engine is added.
+Weights are metric tonnes; widths and thickness are mm; lengths are metres. Materials width means mother-coil/stock width. Order width means required finished strip width.
 
-Input units: tonnes for weights, millimetres for width/thickness, and metres for length. `available_weight_t` must already exclude allocations, reservations, quality holds, and blocked stock. See `docs/data-model.md` for the input contract.
+## Planning modes
 
-## SAP boundary
+- Projection: allocate existing compatible material first. Residual demand is represented by virtual dummy planning material. The application lets the planner specify a projected mother-coil width. Dummy material is not physical stock and the SAP staging status remains NOT_SENT.
+- Production: allocate actual available compatible stock only. No dummy material is created; residual demand is reported as shortage.
+- Both modes share mandatory grade, thickness and product-family checks. A mother coil wider than the finished order width is allowed as a slitting candidate.
 
-Projection dummy materials are virtual pegging references (`is_virtual=true`, `sap_creation_status=NOT_SENT`). `sap_staging_projection_only.json` is an approval/staging artifact, **not** an instruction to create physical stock or post an order automatically. SAP integration and order creation require a separate validated adapter and business approval.
+## Output workbook
+
+The downloadable result contains Summary, Order Summary, Mother Coil Summary, Material Allocation, Slitting Plan, Shortages and Dummy Material worksheets. The screen also displays the main planning tables.
+
+## Important optimisation boundary
+
+The current slitting worksheet is a **width-feasibility proposal**, not a certified executable shop-floor slitting schedule. It estimates a width combination against a mother-coil width and trim allowance. It does not yet enforce line-specific knife limits, minimum strip width, side trim rules, coil length/diameter, strip weight, telescoping, quality restrictions, line capacity, campaign sequencing or exact pattern-run quantities. Do not release it directly to production.
+
+The allocation baseline is deterministic and quantity-based; it is not yet a global MILP/column-generation solution. Mother-coil demand is currently represented by order-pegged virtual records using the configured projection width; aggregation of residual demand into optimal standard mother-coil campaigns is a subsequent optimisation phase.
+
+## Tests
+
+```bash
+pytest
+```
