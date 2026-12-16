@@ -23,6 +23,8 @@ def run_plan(orders: list[Order], materials: list[Material], *, mode: PlanningMo
              create_dummy_for_residual: bool | None = None, projection_mother_width_mm: Decimal | None = None) -> PlanningResult:
     if create_dummy_for_residual is not None and create_dummy_for_residual != (mode is PlanningMode.PROJECTION):
         raise ValueError("Dummy material generation is controlled by planning mode; it cannot be overridden.")
+    if projection_mother_width_mm is not None and projection_mother_width_mm <= ZERO:
+        raise ValueError("projection_mother_width_mm must be positive.")
     _validate_inputs(orders, materials)
     result = PlanningResult(mode=mode, input_order_count=len(orders), input_material_count=len(materials))
     remaining_material = {m.material_id: m.available_weight_t for m in materials}
